@@ -26,7 +26,7 @@ window.__dive = true; // lets index.html know this file loaded
 const DIVE = [
   {
     kind: 'intro', zone: 'Surface', title: 'Before you dive in',
-    video: 'videos/Intro.mp4', poster: '',
+    video: 'https://youtu.be/w9ug24VTN88?si=222uz2fNh72Nytd4', poster: '',
     who: { name: 'LureLock', role: 'Intro', photo: '' },
     script: [
       `Imagine you’re walking down the street, and a stranger walks up to you wearing a fake police uniform. They tell you there’s an emergency, and they need your house keys and your wallet right now to keep you safe. You’d probably stop and ask questions, right?`,
@@ -41,7 +41,7 @@ And if you fall for it, it’s not just an annoying mistake. A single wrong clic
   },
   {
     kind: 'guide', zone: 'Shallows', title: 'What is phishing, really?',
-    video: 'videos/Angelo.mp4', poster: '',
+    video: 'https://youtu.be/3cuvpS3dIeE?si=iwg_pYv7QejEDLnA', poster: '',
     who: { name: 'New Narrator Name', role: 'What is phishing', photo: '' },
     script: [
       `Have you ever received a message out of nowhere—maybe an urgent alert from your bank or a notification about a package delivery—and felt that sudden drop in your stomach? Your heart skips a beat. You wonder, Is this real?`,
@@ -51,7 +51,7 @@ And if you fall for it, it’s not just an annoying mistake. A single wrong clic
   },
   {
     kind: 'guide', zone: 'Mid-water', title: 'Scammers follow you everywhere',
-    video: 'videos/KeshawnEdited.mp4', poster: '',
+    video: 'https://youtu.be/IDt6-YHyuoI?si=KVYmzIJdbhmDTsOW', poster: '',
     who: { name: 'Narrator 2 Name', role: 'Everyday scams', photo: '' },
     script: [
       `Scammers used to just send weird, badly spelled emails from strange addresses. Not anymore. Today, they follow you everywhere on your phone and computer. Let's look at the different ways they try to catch you off guard.`,
@@ -64,7 +64,7 @@ And if you fall for it, it’s not just an annoying mistake. A single wrong clic
   },
   {
     kind: 'guide', zone: 'Deep water', title: 'When the attack is aimed at you',
-    video: 'videos/JaydhenEdited.mp4', poster: '',
+    video: 'https://youtu.be/fk7tkQsdEQs?si=ReFAm03VSHyqjKxU', poster: '',
     who: { name: 'Narrator 3 Name', role: 'Targeted attacks', photo: '' },
     script: [
       `While mass-market scams cast a wide net, some cyberattacks are more complex, highly personalized, and intensely dangerous.`,
@@ -77,7 +77,7 @@ And if you fall for it, it’s not just an annoying mistake. A single wrong clic
   },
   {
     kind: 'guide', zone: 'Dive gear', title: 'Spotted something? Do this',
-    video: 'videos/RahmEdited.mp4', poster: '',
+    video: 'https://youtu.be/gOTHJYnhruY?si=A6yWG8VohCIiypiL', poster: '',
     who: { name: 'Narrator 4 Name', role: 'What to do', photo: '' },
     script: [
       `Knowing what to do when you spot a suspicious message is just as important as spotting it in the first place, and following a simple step-by-step plan can keep both you and your organization safe.`,
@@ -88,7 +88,7 @@ And if you fall for it, it’s not just an annoying mistake. A single wrong clic
   },
   {
     kind: 'outro', zone: 'Back to shore', title: 'Now it’s your move',
-    video: 'videos/CallToAction.mp4', poster: '',
+    video: 'https://youtu.be/fB2soBJQonQ?si=XCSiTnnIE5jYxoON', poster: '',
     who: { name: 'LureLock', role: 'Ending', photo: '' },
     script: [
       `From everyday texts and fake QR codes to hyper-targeted attacks from "the boss," scammers are constantly evolving their playbook.`,
