@@ -42,7 +42,7 @@ And if you fall for it, it’s not just an annoying mistake. A single wrong clic
   {
     kind: 'guide', zone: 'Shallows', title: 'What is phishing, really?',
     video: 'https://youtu.be/3cuvpS3dIeE?si=iwg_pYv7QejEDLnA', poster: '',
-    who: { name: 'New Narrator Name', role: 'What is phishing', photo: '' },
+    who: { name: 'Angelo', role: 'What is phishing', photo: '' },
     script: [
       `Have you ever received a message out of nowhere—maybe an urgent alert from your bank or a notification about a package delivery—and felt that sudden drop in your stomach? Your heart skips a beat. You wonder, Is this real?`,
       `Welcome. Today, we’re talking about one of the most common threats in the digital world: phishing. At its core, phishing is a digital con game. Attackers pretend to be someone you know and trust—like your bank, a favorite retailer, or even a coworker—with one primary goal: to steal your sensitive information, passwords, or money.`,
@@ -52,7 +52,7 @@ And if you fall for it, it’s not just an annoying mistake. A single wrong clic
   {
     kind: 'guide', zone: 'Mid-water', title: 'Scammers follow you everywhere',
     video: 'https://youtu.be/IDt6-YHyuoI?si=KVYmzIJdbhmDTsOW', poster: '',
-    who: { name: 'Narrator 2 Name', role: 'Everyday scams', photo: '' },
+    who: { name: 'Keshawn', role: 'Everyday scams', photo: '' },
     script: [
       `Scammers used to just send weird, badly spelled emails from strange addresses. Not anymore. Today, they follow you everywhere on your phone and computer. Let's look at the different ways they try to catch you off guard.`,
       `First, there's classic Email Phishing. Even though it's the oldest trick in the book, scammers still use it the most. It looks like a fake receipt for something you never bought, a warning saying your password is about to expire, or a tracking update for a package you didn't order.`,
@@ -65,7 +65,7 @@ And if you fall for it, it’s not just an annoying mistake. A single wrong clic
   {
     kind: 'guide', zone: 'Deep water', title: 'When the attack is aimed at you',
     video: 'https://youtu.be/fk7tkQsdEQs?si=ReFAm03VSHyqjKxU', poster: '',
-    who: { name: 'Narrator 3 Name', role: 'Targeted attacks', photo: '' },
+    who: { name: 'Jaydhen', role: 'Targeted attacks', photo: '' },
     script: [
       `While mass-market scams cast a wide net, some cyberattacks are more complex, highly personalized, and intensely dangerous.`,
       `We need to talk about targeted attacks.`,
@@ -78,7 +78,7 @@ And if you fall for it, it’s not just an annoying mistake. A single wrong clic
   {
     kind: 'guide', zone: 'Dive gear', title: 'Spotted something? Do this',
     video: 'https://youtu.be/gOTHJYnhruY?si=A6yWG8VohCIiypiL', poster: '',
-    who: { name: 'Narrator 4 Name', role: 'What to do', photo: '' },
+    who: { name: 'Abraham', role: 'What to do', photo: '' },
     script: [
       `Knowing what to do when you spot a suspicious message is just as important as spotting it in the first place, and following a simple step-by-step plan can keep both you and your organization safe.`,
       `First, stop and verify the message before doing anything else. Never reply directly to a suspicious email or call any phone numbers listed inside it; instead, if you think the request might actually be real, reach out to the sender or company using a trusted, official method, such as a phone number from your official directory or company website.`,
