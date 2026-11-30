@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About &amp; Contact – LureLock</title>
+  <meta name="description" content="Meet the eight people behind LureLock and send us your feedback." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <link href="lurelock.css" rel="stylesheet" />
+
+  <style>
+    /* ===== About & Contact – page-only styles ===== */
+
+    /* ---------- the face that reacts when you hover it ---------- */
+    .face {
+      position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0;
+      background: none; border-radius: 1.25rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .face-frame {
+      position: absolute; inset: 0; border-radius: 1.25rem; overflow: hidden;
+      background: rgba(15,35,71,.7); border: 1px solid rgba(77,225,255,.25);
+      transition: box-shadow .3s, transform .3s;
+    }
+    .face-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: opacity .22s ease, transform .35s cubic-bezier(.2,.9,.3,1.2);
+    }
+    .face-layer svg { width: 100%; height: 100%; display: block; }
+    .face-react { opacity: 0; transform: scale(.82) rotate(-5deg); }
+
+    /* hovered / tapped: swap to the reaction face and POP */
+    .face.is-react .face-base  { opacity: 0; transform: scale(1.1); }
+    .face.is-react .face-react { opacity: 1; transform: none; animation: facePop .6s cubic-bezier(.2,1.7,.4,1); }
+    .face.is-react .face-frame { box-shadow: 0 0 0 2px #4de1ff, 0 16px 44px rgba(77,225,255,.32); transform: translateY(-2px); }
+    @keyframes facePop {
+      0%   { transform: scale(.65) rotate(-8deg); }
+      55%  { transform: scale(1.12) rotate(3deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    /* if a person only has ONE photo, tilt and zoom it instead of swapping */
+    .face.same-photo .face-react { display: none; }
+    .face.same-photo.is-react .face-base { opacity: 1; transform: scale(1.12) rotate(-3deg); animation: facePop .6s cubic-bezier(.2,1.7,.4,1); }
+
+    /* emoji that bursts out of the corner */
+    .react-emoji {
+      position: absolute; top: -.7rem; right: -.5rem; z-index: 3; pointer-events: none;
+      font-size: 2rem; line-height: 1; opacity: 0; transform: scale(0);
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,.5));
+    }
+    .face.is-react .react-emoji { animation: emojiPop .65s cubic-bezier(.2,1.8,.4,1) forwards; }
+    @keyframes emojiPop {
+      0%   { opacity: 0; transform: scale(0) rotate(-35deg); }
+      55%  { opacity: 1; transform: scale(1.4) rotate(12deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    /* little ripple ring behind the face when it reacts */
+    .face::after {
+      content: ''; position: absolute; inset: 0; border-radius: 1.25rem; pointer-events: none;
+      border: 2px solid #4de1ff; opacity: 0;
+    }
+    .face.is-react::after { animation: faceRing .7s ease-out; }
+    @keyframes faceRing { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.28); } }
+
+    .email-link { color: #9fd8e8; word-break: break-all; transition: color .2s; }
+    .email-link:hover { color: #4de1ff; text-decoration: underline; }
+
+    /* ---------- story timeline ---------- */
+    .tl { position: relative; padding-left: 2.25rem; }
+    .tl::before { content: ''; position: absolute; left: .55rem; top: .4rem; bottom: .4rem; width: 2px; background: linear-gradient(#4de1ff, rgba(77,225,255,.05)); }
+    .tl-dot { position: absolute; left: 0; top: .35rem; width: 1.15rem; height: 1.15rem; border-radius: 9999px; background: #050b18; border: 2px solid #4de1ff; box-shadow: 0 0 14px rgba(77,225,255,.5); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .face.is-react .face-react, .face.same-photo.is-react .face-base, .face.is-react .react-emoji, .face.is-react::after { animation: none; }
+      .face.is-react .react-emoji { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased" data-page="about">
+
+  <!-- ==================== DRAGGABLE MENU (same on every page) ==================== -->
+  <nav id="dock" class="dock" data-orient="h" aria-label="Main menu">
+    <button id="dockGrip" class="dock-grip" type="button"
+            aria-label="Move the menu. Drag it, or use the arrow keys. Press Home to reset."
+            title="Drag me anywhere">
+      <svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true">
+        <circle cx="3.5" cy="4" r="1.7"/><circle cx="10.5" cy="4" r="1.7"/>
+        <circle cx="3.5" cy="10" r="1.7"/><circle cx="10.5" cy="10" r="1.7"/>
+        <circle cx="3.5" cy="16" r="1.7"/><circle cx="10.5" cy="16" r="1.7"/>
+      </svg>
+    </button>
+    <span class="dock-tip" aria-hidden="true">⇠ drag me anywhere</span>
+    <ul class="dock-list">
+      <li><a class="dock-link" href="index.html" data-target="home"  title="Home"><span aria-hidden="true">🏠</span><span class="lbl">Home</span></a></li>
+      <li><a class="dock-link" href="spot.html"  data-target="spot"  title="Spot the Scam"><span aria-hidden="true">🚩</span><span class="lbl">Spot the Scam</span></a></li>
+      <li><a class="dock-link" href="quiz.html"  data-target="quiz"  title="Real or Phishing?"><span aria-hidden="true">🎣</span><span class="lbl">Real or Phishing?</span></a></li>
+      <li><a class="dock-link" href="about.html" data-target="about" title="About &amp; Contact"><span aria-hidden="true">✉️</span><span class="lbl">About &amp; Contact</span></a></li>
+    </ul>
+  </nav>
+  <div id="ripple" class="ripple" aria-hidden="true"></div>
+
+  <div class="waves waves-fixed" aria-hidden="true">
+    <div class="wave-track wave-b" style="opacity:.6">
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 70 C 240 20 480 120 720 70 L720 120 L0 120 Z" fill="rgba(77,225,255,.10)"/></svg>
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 70 C 240 20 480 120 720 70 L720 120 L0 120 Z" fill="rgba(77,225,255,.10)"/></svg>
+    </div>
+    <div class="wave-track wave-a">
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 80 C 240 30 480 130 720 80 L720 120 L0 120 Z" fill="rgba(10,22,48,.9)"/></svg>
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 80 C 240 30 480 130 720 80 L720 120 L0 120 Z" fill="rgba(10,22,48,.9)"/></svg>
+    </div>
+  </div>
+
+  <main class="px-5 pt-28 pb-36">
+
+    <!-- ==================== 1 · HOW WE GOT HERE ==================== -->
+    <section id="story" class="max-w-4xl mx-auto">
+      <p data-aos="fade-up" class="font-mono text-aqua text-sm mb-3">// about us</p>
+      <h1 data-aos="fade-up" data-aos-delay="80" class="font-display font-extrabold text-4xl sm:text-6xl leading-tight">
+        Eight people. <span class="text-aqua">One mission.</span>
+      </h1>
+      <p data-aos="fade-up" data-aos-delay="160" class="mt-6 max-w-2xl text-slate-300 text-lg leading-relaxed">
+        <!-- ✏️ PLACEHOLDER: replace this paragraph with your team's real intro -->
+        We are a team of eight who are currently studying at Ilocos Norte National High School. We noticed that almost everyone we know has received a scam message, and some of them nearly fell for it. So we decided to do something about it.
+      </p>
+
+      <h2 data-aos="fade-up" class="mt-16 font-display font-bold text-2xl sm:text-3xl">How we came up with LureLock</h2>
+
+      <!-- ✏️ PLACEHOLDER story: edit the four steps below (or add more by copying one block) -->
+      <div class="mt-8 space-y-8">
+        <div data-aos="fade-up" class="tl">
+          <span class="tl-dot"></span>
+          <p class="font-mono text-coral text-sm">01 · we noticed the problem</p>
+          <p class="mt-1 text-slate-300 leading-relaxed">Scam texts, fake emails and "urgent" chat messages kept showing up in our own inboxes, and people around us were getting fooled.</p>
+        </div>
+        <div data-aos="fade-up" class="tl">
+          <span class="tl-dot"></span>
+          <p class="font-mono text-coral text-sm">02 · we asked why</p>
+          <p class="mt-1 text-slate-300 leading-relaxed">Most people were never shown what a scam actually looks like. They only learned the warning signs after it had already happened.</p>
+        </div>
+        <div data-aos="fade-up" class="tl">
+          <span class="tl-dot"></span>
+          <p class="font-mono text-coral text-sm">03 · we made it playable</p>
+          <p class="mt-1 text-slate-300 leading-relaxed">Tips are easy to forget, but practicing on realistic messages sticks. So we turned the warning signs into short games anyone can play.</p>
+        </div>
+        <div data-aos="fade-up" class="tl">
+          <span class="tl-dot"></span>
+          <p class="font-mono text-aqua text-sm">04 · LureLock was born</p>
+          <p class="mt-1 text-slate-300 leading-relaxed">Eight of us, one goal: help anyone spot a scam before it spots them.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2 · THE TEAM ==================== -->
+    <section id="team" class="max-w-5xl mx-auto mt-28">
+      <p data-aos="fade-up" class="font-mono text-aqua text-sm mb-3">// the team</p>
+      <h2 data-aos="fade-up" data-aos-delay="80" class="font-display font-extrabold text-3xl sm:text-5xl leading-tight">Meet the people behind it</h2>
+      <p data-aos="fade-up" data-aos-delay="160" class="mt-4 text-slate-300">
+        Hover over a face <span class="sm:hidden">(or tap it)</span> and see what happens 👀
+      </p>
+
+      <!-- about.js builds the 8 cards from the TEAM list at the top of about.js -->
+      <div id="teamGrid" class="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6"></div>
+    </section>
+
+    <!-- ==================== 3 · CONTACT / FEEDBACK ==================== -->
+    <section id="contact" class="max-w-xl mx-auto mt-28">
+      <p data-aos="fade-up" class="font-mono text-aqua text-sm mb-3 text-center">// contact</p>
+      <h2 data-aos="fade-up" data-aos-delay="80" class="font-display font-extrabold text-3xl sm:text-4xl text-center">Send us feedback</h2>
+      <p data-aos="fade-up" data-aos-delay="160" class="mt-3 text-slate-300 text-center">Found a scam we should add, or have an idea? Tell us. It goes straight to our team's inbox.</p>
+
+      <!-- ✏️ Replace YOUR_FORM_ID with your Formspree form ID (see CUSTOMIZE.md) -->
+      <form id="contactForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" data-aos="fade-up" class="glass-static mt-8 p-6 space-y-4">
+        <div>
+          <label for="name" class="block text-sm mb-1">Name</label>
+          <input id="name" name="name" required autocomplete="name" class="w-full bg-abyss border border-tide rounded-xl px-4 py-3 focus:border-aqua outline-none transition" />
+        </div>
+        <div>
+          <label for="email" class="block text-sm mb-1">Email</label>
+          <input id="email" name="email" type="email" required autocomplete="email" class="w-full bg-abyss border border-tide rounded-xl px-4 py-3 focus:border-aqua outline-none transition" />
+        </div>
+        <div>
+          <label for="message" class="block text-sm mb-1">Message / feedback</label>
+          <textarea id="message" name="message" rows="4" required class="w-full bg-abyss border border-tide rounded-xl px-4 py-3 focus:border-aqua outline-none transition"></textarea>
+        </div>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+        <button type="submit" class="btn-main w-full py-3">Send message</button>
+        <p id="formStatus" class="text-sm text-center min-h-[1.25rem]" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 pb-10 -mt-16">
+    © <span id="year"></span> LureLock · For educational purposes · All example messages and brands are fictional
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="lurelock.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="about.js"></script>
+
+  <script>
+    setTimeout(function () {
+      var missing = [];
+      if (!window.__theme) missing.push('theme.js');
+      if (!window.__lurelock) missing.push('lurelock.js');
+      if (!window.__about) missing.push('about.js');
+      if (!missing.length) return;
+      document.documentElement.classList.add('no-js');
+      var b = document.createElement('div');
+      b.className = 'js-warning';
+      b.textContent = '⚠ Missing file: ' + missing.join(', ') + '. Keep every file in the same folder with exactly these names.';
+      document.body.appendChild(b);
+    }, 2500);
+  </script>
+</body>
+</html>

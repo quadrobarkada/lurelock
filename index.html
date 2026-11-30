@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LureLock – Cybersecurity Awareness</title>
+  <meta name="description" content="LureLock helps you spot phishing before it spots you." />
+
+  <!-- Order matters: Tailwind first, then theme.js (colors/fonts), then our CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <link href="lurelock.css" rel="stylesheet" />
+</head>
+
+<body class="font-sans antialiased" data-page="home">
+
+  <!-- ==================== DRAGGABLE MENU (same on every page) ==================== -->
+  <nav id="dock" class="dock" data-orient="h" aria-label="Main menu">
+    <button id="dockGrip" class="dock-grip" type="button"
+            aria-label="Move the menu. Drag it, or use the arrow keys. Press Home to reset."
+            title="Drag me anywhere">
+      <svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true">
+        <circle cx="3.5" cy="4" r="1.7"/><circle cx="10.5" cy="4" r="1.7"/>
+        <circle cx="3.5" cy="10" r="1.7"/><circle cx="10.5" cy="10" r="1.7"/>
+        <circle cx="3.5" cy="16" r="1.7"/><circle cx="10.5" cy="16" r="1.7"/>
+      </svg>
+    </button>
+    <span class="dock-tip" aria-hidden="true">⇠ drag me anywhere</span>
+    <ul class="dock-list">
+      <li><a class="dock-link" href="index.html" data-target="home"  title="Home"><span aria-hidden="true">🏠</span><span class="lbl">Home</span></a></li>
+      <li><a class="dock-link" href="spot.html"  data-target="spot"  title="Spot the Scam"><span aria-hidden="true">🚩</span><span class="lbl">Spot the Scam</span></a></li>
+      <li><a class="dock-link" href="quiz.html"  data-target="quiz"  title="Real or Phishing?"><span aria-hidden="true">🎣</span><span class="lbl">Real or Phishing?</span></a></li>
+      <li><a class="dock-link" href="about.html" data-target="about" title="About &amp; Contact"><span aria-hidden="true">✉️</span><span class="lbl">About &amp; Contact</span></a></li>
+      <li><button id="themeToggleBtn" type="button" class="dock-link" title="Toggle Theme"><span aria-hidden="true" id="themeIcon">☀️</span><span class="lbl" id="themeLabel">Light Mode</span></button></li>
+    </ul>
+  </nav>
+  <div id="ripple" class="ripple" aria-hidden="true"></div>
+
+  <main>
+    <!-- ==================== 1 · HERO ==================== -->
+    <section id="home" class="relative min-h-screen flex flex-col items-center justify-center text-center px-5 pt-28 pb-40 overflow-hidden">
+      <h1 class="sr-only">LureLock – cybersecurity awareness</h1>
+
+      <!-- CURVED WORDMARK: "LURE" on the top arc, "LOCK" on the bottom arc (see CUSTOMIZE.md) -->
+      <div data-aos="zoom-in" data-aos-duration="1100" class="w-[min(88vw,540px)]">
+        <svg class="emblem" viewBox="0 0 640 640" role="img" aria-label="LureLock emblem" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="arcTop" d="M 110 320 A 210 210 0 0 1 530 320" />
+            <path id="arcBottom" d="M 26 320 A 294 294 0 0 0 614 320" />
+            <linearGradient id="gText" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#4de1ff" />
+              <stop offset=".5" stop-color="#bdf3ff" />
+              <stop offset="1" stop-color="#4de1ff" />
+            </linearGradient>
+            <linearGradient id="gLock" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#bdf3ff" />
+              <stop offset="1" stop-color="#4de1ff" />
+            </linearGradient>
+          </defs>
+
+          <circle cx="320" cy="320" r="312" fill="none" stroke="#4de1ff" stroke-opacity=".18" />
+          <circle class="spin-slow" cx="320" cy="320" r="196" fill="none" stroke="#4de1ff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round" />
+          <circle class="spin-rev" cx="320" cy="320" r="176" fill="none" stroke="#ff5a5f" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="40 18" />
+
+          <text class="emblem-text" fill="url(#gText)" letter-spacing="12">
+            <textPath href="#arcTop" startOffset="50.9%" text-anchor="middle">LURE</textPath>
+          </text>
+          <text class="emblem-text" fill="url(#gText)" letter-spacing="50">
+            <textPath href="#arcBottom" startOffset="52.7%" text-anchor="middle">LOCK</textPath>
+          </text>
+
+          <path d="M68 306 l9 14 -9 14 -9 -14z" fill="#ff5a5f" />
+          <path d="M572 306 l9 14 -9 14 -9 -14z" fill="#ff5a5f" />
+
+          <g class="bob">
+            <path d="M296 312 V268 a24 24 0 0 1 48 0 v26 a8 8 0 0 1 -16 0" fill="none" stroke="#bdf3ff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="266" y="308" width="108" height="86" rx="18" fill="url(#gLock)" />
+            <circle cx="320" cy="344" r="10" fill="#050b18" />
+            <rect x="316" y="346" width="8" height="24" rx="3" fill="#050b18" />
+          </g>
+        </svg>
+      </div>
+
+      <p data-aos="fade-up" data-aos-delay="250" class="font-display font-extrabold text-3xl sm:text-5xl mt-2 leading-tight">
+        Don't take the <span class="text-coral">bait.</span>
+      </p>
+      <p data-aos="fade-up" data-aos-delay="350" class="mt-4 max-w-xl text-slate-300 text-base sm:text-lg">
+        A cybersecurity awareness hub that teaches you to spot phishing before it spots you.
+      </p>
+      <div data-aos="fade-up" data-aos-delay="450" class="mt-8 flex flex-wrap justify-center gap-3">
+        <!-- This button opens the Spot the Scam game page -->
+        <a href="spot.html" class="px-6 py-3 rounded-full bg-aqua text-abyss font-semibold hover:brightness-110 transition">Learn the red flags 🚩</a>
+        <a href="#problem" class="px-6 py-3 rounded-full border border-aqua/40 hover:border-aqua hover:bg-aqua/10 transition">Why this matters</a>
+        <button type="button" id="openInfographicTrigger" class="px-6 py-3 rounded-full border border-aqua/40 hover:border-aqua hover:bg-aqua/10 transition cursor-pointer">📊 Infographics</button>
+      </div>
+
+      <a href="#problem" class="scroll-cue absolute bottom-32 left-1/2 -translate-x-1/2 text-aqua/80 text-xs font-mono flex flex-col items-center gap-1" aria-label="Scroll down">
+        scroll
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </a>
+
+      <div class="waves" aria-hidden="true">
+        <div class="wave-track wave-b" style="opacity:.6">
+          <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 70 C 240 20 480 120 720 70 L720 120 L0 120 Z" fill="rgba(77,225,255,.10)"/></svg>
+          <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 70 C 240 20 480 120 720 70 L720 120 L0 120 Z" fill="rgba(77,225,255,.10)"/></svg>
+        </div>
+        <div class="wave-track wave-a">
+          <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 80 C 240 30 480 130 720 80 L720 120 L0 120 Z" fill="#0a1630"/></svg>
+          <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 80 C 240 30 480 130 720 80 L720 120 L0 120 Z" fill="#0a1630"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2 · THE PROBLEM ==================== -->
+    <section id="problem" class="bg-deep px-5 py-24 sm:py-32">
+      <div class="max-w-5xl mx-auto">
+        <p data-aos="fade-up" class="font-mono text-aqua text-sm mb-3">// 01 · the problem</p>
+        <h2 data-aos="fade-up" data-aos-delay="80" class="font-display font-extrabold text-3xl sm:text-5xl leading-tight max-w-3xl">
+          Scams don't look like scams anymore.
+        </h2>
+        <p data-aos="fade-up" data-aos-delay="160" class="mt-6 max-w-2xl text-slate-300 text-lg leading-relaxed">
+          Phishing messages now look like they come from your bank, your courier, your e-wallet, your employer, or even your family. They arrive by text, email, social media and chat, and they're designed to rush you into acting before you think.
+          Most people only learn the warning signs <em>after</em> they've been hooked.
+        </p>
+
+        <div class="mt-14 grid md:grid-cols-3 gap-5">
+          <article data-aos="fade-up" class="glass p-6">
+            <p class="font-mono text-coral text-sm">01</p>
+            <h3 class="font-display font-bold text-xl mt-2">The lure</h3>
+            <p class="mt-3 text-slate-300 text-sm leading-relaxed">A message that looks official, exciting or alarming: a delivery fee, a surprise prize, a locked account.</p>
+          </article>
+          <article data-aos="fade-up" data-aos-delay="120" class="glass p-6">
+            <p class="font-mono text-coral text-sm">02</p>
+            <h3 class="font-display font-bold text-xl mt-2">The pressure</h3>
+            <p class="mt-3 text-slate-300 text-sm leading-relaxed">A tight deadline and a threat. Panic makes people skip the checks they'd normally do.</p>
+          </article>
+          <article data-aos="fade-up" data-aos-delay="240" class="glass p-6">
+            <p class="font-mono text-coral text-sm">03</p>
+            <h3 class="font-display font-bold text-xl mt-2">The lock</h3>
+            <p class="mt-3 text-slate-300 text-sm leading-relaxed">One shared OTP, password or payment, and the door closes behind you. Recovery is slow and stressful.</p>
+          </article>
+        </div>
+
+        <p data-aos="fade-up" class="mt-14 font-display font-bold text-2xl sm:text-3xl text-foam">
+          It only takes <span class="text-coral">one tap.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 3 · DIVE DEEPER (videos; edit dive.js) ==================== -->
+    <section id="dive" class="dv-section px-5 py-24 sm:py-32">
+      <div class="max-w-5xl mx-auto">
+        <p data-aos="fade-up" class="font-mono text-aqua text-sm mb-3">// 02 · dive deeper</p>
+        <h2 data-aos="fade-up" data-aos-delay="80" class="font-display font-extrabold text-3xl sm:text-5xl leading-tight max-w-3xl">
+          The deeper you scroll, the sneakier it gets.
+        </h2>
+        <p data-aos="fade-up" data-aos-delay="160" class="mt-6 max-w-2xl text-slate-300 text-lg leading-relaxed">
+          Six short videos take you from everyday scams to targeted attacks, then show you exactly what to do.
+        </p>
+        <div id="diveMount" class="dv-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4 · WHY WE BUILT THIS ==================== -->
+    <section id="why" class="px-5 py-24 sm:py-32">
+      <div class="max-w-5xl mx-auto">
+        <p data-aos="fade-up" class="font-mono text-aqua text-sm mb-3">// 03 · why we built LureLock</p>
+        <h2 data-aos="fade-up" data-aos-delay="80" class="font-display font-extrabold text-3xl sm:text-5xl leading-tight max-w-3xl">
+          Awareness is the best <span class="text-aqua">lock.</span>
+        </h2>
+        <p data-aos="fade-up" data-aos-delay="160" class="mt-6 max-w-2xl text-slate-300 text-lg leading-relaxed">
+          Technology can block some scams, but the final decision is always a human one. We built LureLock to make that decision easier: show what scams actually look like, let people practice safely, and make it simple to reach us.
+        </p>
+
+        <div class="mt-14 grid md:grid-cols-3 gap-5">
+          <a href="spot.html" data-aos="fade-up" class="glass p-6 block">
+            <p class="text-3xl" aria-hidden="true">🚩</p>
+            <h3 class="font-display font-bold text-xl mt-3">Learn the red flags</h3>
+            <p class="mt-2 text-slate-300 text-sm leading-relaxed">A quick game: tap the warning signs hidden in real-looking messages.</p>
+            <p class="mt-4 text-aqua text-sm font-medium">Spot the Scam →</p>
+          </a>
+          <a href="quiz.html" data-aos="fade-up" data-aos-delay="120" class="glass p-6 block">
+            <p class="text-3xl" aria-hidden="true">🎣</p>
+            <h3 class="font-display font-bold text-xl mt-3">Practice safely</h3>
+            <p class="mt-2 text-slate-300 text-sm leading-relaxed">A "Real or Phishing?" game with instant feedback and a safety score.</p>
+            <p class="mt-4 text-aqua text-sm font-medium">Test yourself →</p>
+          </a>
+          <a href="about.html" data-aos="fade-up" data-aos-delay="240" class="glass p-6 block">
+            <p class="text-3xl" aria-hidden="true">✉️</p>
+            <h3 class="font-display font-bold text-xl mt-3">Talk to us</h3>
+            <p class="mt-2 text-slate-300 text-sm leading-relaxed">Meet the team behind the project and send us your feedback.</p>
+            <p class="mt-4 text-aqua text-sm font-medium">About &amp; Contact →</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 pb-10">
+
+<!-- Social Media Links (Self-Contained Tailwind Classes) -->
+<div class="flex flex-row flex-wrap justify-center items-center gap-3 mb-8 relative z-10">
+  <a href="https://www.facebook.com/@lure.lock.project" target="_blank" rel="noopener noreferrer"
+     class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold border border-aqua/40 text-foam hover:border-aqua hover:bg-aqua/10 transition">
+    Facebook
+  </a>
+
+  <a href="https://www.instagram.com/lurelock_0/" target="_blank" rel="noopener noreferrer"
+     class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold border border-aqua/40 text-foam hover:border-aqua hover:bg-aqua/10 transition">
+    Instagram
+  </a>
+
+  <a href="https://www.tiktok.com/@project.lure.lock" target="_blank" rel="noopener noreferrer"
+     class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold border border-aqua/40 text-foam hover:border-aqua hover:bg-aqua/10 transition">
+    TikTok
+  </a>
+
+  <a href="https://www.youtube.com/@LureLock_012" target="_blank" rel="noopener noreferrer"
+     class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold border border-aqua/40 text-foam hover:border-aqua hover:bg-aqua/10 transition">
+    YouTube
+  </a>
+</div>
+
+
+    © <span id="year"></span> LureLock · For educational purposes
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="lurelock.js"></script>
+  <script src="dive.js"></script>
+  <script src="chatbot.js"></script>
+
+  <!-- Safety net: if a script file is missing/misnamed, say so instead of showing a blank page -->
+  <script>
+    setTimeout(function () {
+      var missing = [];
+      if (!window.__theme) missing.push('theme.js');
+      if (!window.__lurelock) missing.push('lurelock.js');
+      if (!window.__dive) missing.push('dive.js');
+      if (!missing.length) return;
+      document.documentElement.classList.add('no-js');
+      var b = document.createElement('div');
+      b.className = 'js-warning';
+      b.textContent = '⚠ Missing file: ' + missing.join(', ') + '. Keep every file in the same folder with exactly these names.';
+      document.body.appendChild(b);
+    }, 2500);
+  </script>
+
+  <!-- Infographic Carousel Pop-Up Modal -->
+<div id="infoModal" class="info-modal-overlay">
+  <div class="info-modal-card">
+    <button id="closeInfoModal" class="info-close-btn" aria-label="Close">&times;</button>
+    
+    <div class="info-modal-header">
+      <div class="set-tabs">
+        <button class="set-tab active" data-set="set1">Part 1 (9 Slides)</button>
+        <button class="set-tab" data-set="set2">Part 2 (7 Slides)</button>
+        <button class="set-tab" data-set="set3">Part 3 (7 Slides)</button>
+      </div>
+      <span id="slideCounter" class="slide-counter">1 / 9</span>
+    </div>
+
+    <div class="info-slide-viewer">
+      <button id="prevSlideBtn" class="nav-arrow prev-arrow" aria-label="Previous Slide">&#10094;</button>
+      <div class="slide-image-wrapper">
+        <img id="activeInfographicImg" src="infographics/set1/1.png" alt="Project Infographic Slide">
+      </div>
+      <button id="nextSlideBtn" class="nav-arrow next-arrow" aria-label="Next Slide">&#10095;</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spot the Scam – LureLock</title>
+  <meta name="description" content="A quick game: tap the red flags hidden in realistic phishing messages." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <link href="lurelock.css" rel="stylesheet" />
+
+  <style>
+    /* ===== Spot the Scam – game-only styles ===== */
+    [hidden] { display: none !important; }
+    .screen-in { animation: screenIn .5s cubic-bezier(.2,.8,.2,1); }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+
+    .ring-spin { animation: spin 16s linear infinite; }
+
+    /* the message you inspect */
+    .msg { white-space: pre-wrap; line-height: 2.2; overflow-wrap: anywhere; }
+    .seg {
+      cursor: pointer; padding: .12em .3em; border-radius: .5rem;
+      border-bottom: 2px dashed rgba(77,225,255,.35);
+      transition: background .2s, box-shadow .2s, color .2s;
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    }
+    .seg:hover { background: rgba(77,225,255,.12); }
+    .seg[data-state="found"]  { background: rgba(77,225,255,.22); color: #bdf3ff; border-bottom: 2px solid #4de1ff; box-shadow: 0 0 18px rgba(77,225,255,.35); cursor: default; }
+    .seg[data-state="found"]::after  { content: " 🚩"; }
+    .seg[data-state="wrong"]  { background: rgba(255,90,95,.16); color: #ffb3b6; border-bottom: 2px solid #ff5a5f; cursor: default; }
+    .seg[data-state="wrong"]::after  { content: " ✗"; color: #ff5a5f; font-weight: 700; }
+    .seg[data-state="missed"] { background: rgba(255,200,87,.14); color: #ffe2a3; border-bottom: 2px dashed #ffc857; cursor: default; animation: missedPulse 1.1s ease 2; }
+    .seg[data-state="missed"]::after { content: " 👀"; }
+    @keyframes missedPulse { 50% { box-shadow: 0 0 22px rgba(255,200,87,.55); } }
+    .locked .seg { cursor: default; }
+    .locked .seg[data-state="idle"]:hover { background: transparent; }
+
+    /* feedback: shake, glow, particles */
+    .shake { animation: shake .42s; }
+    @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+    .frame-bad  { animation: flashBad .5s ease; }
+    @keyframes flashBad  { 30% { box-shadow: 0 0 0 2px rgba(255,90,95,.75), 0 0 46px rgba(255,90,95,.35); } }
+    .frame-good { animation: flashGood .6s ease; }
+    @keyframes flashGood { 30% { box-shadow: 0 0 0 2px rgba(77,225,255,.75), 0 0 46px rgba(77,225,255,.35); } }
+
+    .fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+    .bubble { position: absolute; width: var(--s, 10px); height: var(--s, 10px); border-radius: 50%; border: 2px solid var(--c, #4de1ff);
+              background: rgba(255,255,255,.08); opacity: 0; animation: bub .95s ease-out forwards; }
+    @keyframes bub { 0% { transform: translate(0,0) scale(.4); opacity: .95; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.15); opacity: 0; } }
+    .ring { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 2px solid var(--c, #4de1ff); animation: rg .85s ease-out forwards; }
+    @keyframes rg { from { transform: scale(1); opacity: .85; } to { transform: scale(8); opacity: 0; } }
+    .float-text { position: absolute; transform: translate(-50%, 0); font: 800 1.5rem Syne, system-ui, sans-serif; color: var(--c, #4de1ff);
+                  text-shadow: 0 2px 14px rgba(0,0,0,.7); animation: fl 1.05s ease-out forwards; }
+    @keyframes fl { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -80px); } }
+
+    /* explanation panel + combo pill */
+    .explain { transition: border-color .25s, background .25s; }
+    .explain.ex-good { border-color: rgba(77,225,255,.55); background: rgba(77,225,255,.07); }
+    .explain.ex-bad  { border-color: rgba(255,90,95,.55);  background: rgba(255,90,95,.07); }
+    .explain.ex-pop  { animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes pop { from { transform: scale(.97); opacity: .4; } }
+    .combo { background: #ffc857; color: #050b18; font: 800 .85rem Syne, system-ui, sans-serif; padding: .15rem .6rem; border-radius: 9999px; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+
+    .btn-main { background: #4de1ff; color: #050b18; font-weight: 700; border-radius: 9999px; transition: filter .2s, transform .2s, box-shadow .2s; }
+    .btn-main:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(77,225,255,.3); }
+    .btn-ghost { border: 1px solid rgba(77,225,255,.4); border-radius: 9999px; transition: background .2s, border-color .2s; }
+    .btn-ghost:hover { background: rgba(77,225,255,.1); border-color: #4de1ff; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ring-spin, .seg[data-state="missed"], .shake, .frame-bad, .frame-good, .screen-in, .combo, .explain.ex-pop { animation: none; }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased" data-page="spot">
+
+  <!-- ==================== DRAGGABLE MENU (same on every page) ==================== -->
+  <nav id="dock" class="dock" data-orient="h" aria-label="Main menu">
+    <button id="dockGrip" class="dock-grip" type="button"
+            aria-label="Move the menu. Drag it, or use the arrow keys. Press Home to reset."
+            title="Drag me anywhere">
+      <svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true">
+        <circle cx="3.5" cy="4" r="1.7"/><circle cx="10.5" cy="4" r="1.7"/>
+        <circle cx="3.5" cy="10" r="1.7"/><circle cx="10.5" cy="10" r="1.7"/>
+        <circle cx="3.5" cy="16" r="1.7"/><circle cx="10.5" cy="16" r="1.7"/>
+      </svg>
+    </button>
+    <span class="dock-tip" aria-hidden="true">⇠ drag me anywhere</span>
+    <ul class="dock-list">
+      <li><a class="dock-link" href="index.html" data-target="home"  title="Home"><span aria-hidden="true">🏠</span><span class="lbl">Home</span></a></li>
+      <li><a class="dock-link" href="spot.html"  data-target="spot"  title="Spot the Scam"><span aria-hidden="true">🚩</span><span class="lbl">Spot the Scam</span></a></li>
+      <li><a class="dock-link" href="quiz.html"  data-target="quiz"  title="Real or Phishing?"><span aria-hidden="true">🎣</span><span class="lbl">Real or Phishing?</span></a></li>
+      <li><a class="dock-link" href="about.html" data-target="about" title="About &amp; Contact"><span aria-hidden="true">✉️</span><span class="lbl">About &amp; Contact</span></a></li>
+    </ul>
+  </nav>
+  <div id="ripple" class="ripple" aria-hidden="true"></div>
+
+  <!-- soft waves along the bottom, like the home page -->
+  <div class="waves waves-fixed" aria-hidden="true">
+    <div class="wave-track wave-b" style="opacity:.6">
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 70 C 240 20 480 120 720 70 L720 120 L0 120 Z" fill="rgba(77,225,255,.10)"/></svg>
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 70 C 240 20 480 120 720 70 L720 120 L0 120 Z" fill="rgba(77,225,255,.10)"/></svg>
+    </div>
+    <div class="wave-track wave-a">
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 80 C 240 30 480 130 720 80 L720 120 L0 120 Z" fill="rgba(10,22,48,.9)"/></svg>
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 80 C 240 30 480 130 720 80 L720 120 L0 120 Z" fill="rgba(10,22,48,.9)"/></svg>
+    </div>
+  </div>
+
+  <main class="max-w-3xl mx-auto px-5 pt-28 pb-36">
+
+    <!-- ==================== SCREEN 1 · INTRO ==================== -->
+    <section id="screenIntro" class="text-center">
+      <a href="index.html" class="inline-block text-sm text-aqua/80 hover:text-aqua font-mono mb-8">← back to home</a>
+
+      <div class="relative mx-auto w-28 h-28 grid place-items-center">
+        <div class="absolute inset-0 rounded-full border-2 border-dashed border-aqua/40 ring-spin"></div>
+        <div class="absolute inset-3 rounded-full bg-aqua/10 blur-xl"></div>
+        <span class="relative text-5xl" aria-hidden="true">🚩</span>
+      </div>
+
+      <p class="font-mono text-aqua text-sm mt-6">// game 01</p>
+      <h1 class="font-display font-extrabold text-4xl sm:text-6xl mt-2 leading-tight">Spot the <span class="text-coral">Scam</span></h1>
+      <p class="mt-4 text-slate-300 max-w-xl mx-auto text-lg leading-relaxed">
+        Five messages. Each one hides red flags. Tap everything that looks suspicious, but careful: some parts are perfectly innocent.
+      </p>
+
+      <div class="mt-10 grid sm:grid-cols-3 gap-4 text-left">
+        <div class="glass-static p-5"><p class="font-mono text-aqua text-sm">01</p><p class="font-display font-bold text-lg mt-1">Read</p><p class="text-slate-300 text-sm mt-1">A realistic email, text or chat appears.</p></div>
+        <div class="glass-static p-5"><p class="font-mono text-aqua text-sm">02</p><p class="font-display font-bold text-lg mt-1">Tap</p><p class="text-slate-300 text-sm mt-1">Tap each phrase you think is a red flag.</p></div>
+        <div class="glass-static p-5"><p class="font-mono text-aqua text-sm">03</p><p class="font-display font-bold text-lg mt-1">Learn</p><p class="text-slate-300 text-sm mt-1">Every tap explains why it is (or isn't) a warning sign.</p></div>
+      </div>
+
+      <ul class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-300">
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-aqua"></span>Red flag found</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-coral"></span>False alarm</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gold"></span>Missed</li>
+      </ul>
+      <p class="mt-3 text-xs text-slate-400 font-mono">+100 per flag (streaks multiply it) · −50 per false alarm</p>
+
+      <button id="playBtn" type="button" class="btn-main mt-10 px-12 py-4 text-lg">Play ▶</button>
+      <p id="bestLine" hidden class="mt-4 text-sm text-gold font-mono"></p>
+    </section>
+
+    <!-- ==================== SCREEN 2 · GAME ==================== -->
+    <section id="screenPlay" hidden>
+      <div class="glass-static p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="font-mono text-[11px] text-slate-400">CASE</p>
+          <p class="font-display font-bold text-xl"><span id="hudCase">1</span><span class="text-slate-500">/</span><span id="hudTotal">5</span></p>
+        </div>
+        <div class="text-center">
+          <p class="font-mono text-[11px] text-slate-400">FLAGS</p>
+          <p class="font-display font-bold text-xl">🚩 <span id="hudFound">0</span><span class="text-slate-500">/</span><span id="hudFlags">0</span></p>
+          <span id="hudCombo" class="combo" hidden>x2</span>
+        </div>
+        <div class="text-right">
+          <p class="font-mono text-[11px] text-slate-400">SCORE</p>
+          <p id="hudScore" class="font-display font-bold text-xl text-aqua">0</p>
+        </div>
+        <button id="soundBtn" type="button" class="btn-ghost w-10 h-10 grid place-items-center shrink-0" aria-pressed="true" aria-label="Sound on" title="Sound on/off">🔊</button>
+      </div>
+      <div class="h-1.5 rounded-full bg-tide/60 mt-3 overflow-hidden"><div id="hudBar" class="h-full bg-aqua transition-all duration-500" style="width:0%"></div></div>
+
+      <p id="scenario" class="mt-6 text-slate-300"></p>
+
+      <article id="frame" class="glass-static mt-3 overflow-hidden">
+        <header id="frameHead" class="px-5 py-3 text-sm font-mono text-foam bg-tide/60 border-b border-aqua/10"></header>
+        <div id="msg" class="msg p-5 sm:p-7 text-base sm:text-lg"></div>
+      </article>
+
+      <div id="explain" class="explain mt-4 p-4 rounded-2xl border border-aqua/20 bg-deep/70 min-h-[104px]" aria-live="polite"></div>
+
+      <div id="caseEnd" hidden class="mt-4 p-5 rounded-2xl border border-aqua/40 bg-aqua/5 screen-in">
+        <p id="caseEndTitle" class="font-display font-bold text-xl"></p>
+        <p id="caseEndText" class="mt-1 text-slate-300 text-sm"></p>
+        <button id="nextBtn" type="button" class="btn-main mt-4 px-8 py-3">Next case →</button>
+      </div>
+
+      <div class="mt-5 flex justify-center">
+        <button id="doneBtn" type="button" class="btn-ghost px-6 py-2.5 text-sm">Done looking</button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3 · RESULTS ==================== -->
+    <section id="screenResults" hidden class="text-center">
+      <p class="font-mono text-aqua text-sm">// results</p>
+      <p id="resEmoji" class="text-7xl mt-4" aria-hidden="true"></p>
+      <h2 id="resRank" class="font-display font-extrabold text-4xl sm:text-5xl mt-2"></h2>
+      <p id="resMsg" class="mt-3 text-slate-300 max-w-lg mx-auto"></p>
+
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass-static p-4"><p class="font-mono text-[11px] text-slate-400">SCORE</p><p id="resScore" class="font-display font-bold text-2xl text-aqua mt-1">0</p></div>
+        <div class="glass-static p-4"><p class="font-mono text-[11px] text-slate-400">FLAGS FOUND</p><p id="resFound" class="font-display font-bold text-2xl mt-1">0/0</p></div>
+        <div class="glass-static p-4"><p class="font-mono text-[11px] text-slate-400">FALSE ALARMS</p><p id="resFalse" class="font-display font-bold text-2xl text-coral mt-1">0</p></div>
+        <div class="glass-static p-4"><p class="font-mono text-[11px] text-slate-400">BEST STREAK</p><p id="resCombo" class="font-display font-bold text-2xl text-gold mt-1">x1</p></div>
+      </div>
+      <p id="resBest" class="mt-4 text-sm text-gold font-mono"></p>
+
+      <div id="resMissedWrap" hidden class="mt-8 glass-static p-5 text-left">
+        <h3 class="font-display font-bold text-lg">👀 Worth remembering</h3>
+        <p class="text-slate-400 text-sm mt-1">Red flags that slipped past you this round:</p>
+        <ul id="resMissed" class="mt-3 space-y-3 text-sm"></ul>
+      </div>
+
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        <button id="playAgain" type="button" class="btn-main px-8 py-3">Play again ↻</button>
+        <a href="index.html" class="btn-ghost px-8 py-3">Back to Home</a>
+      </div>
+      <p class="mt-6 text-sm text-slate-400">Ready for more? <a href="quiz.html" class="text-aqua hover:underline">Try “Real or Phishing?” →</a></p>
+    </section>
+  </main>
+
+  <div id="fx" class="fx-layer" aria-hidden="true"></div>
+
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="lurelock.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="spot.js"></script>
+
+  <script>
+    setTimeout(function () {
+      var missing = [];
+      if (!window.__theme) missing.push('theme.js');
+      if (!window.__lurelock) missing.push('lurelock.js');
+      if (!window.__spot) missing.push('spot.js');
+      if (!missing.length) return;
+      document.documentElement.classList.add('no-js');
+      var b = document.createElement('div');
+      b.className = 'js-warning';
+      b.textContent = '⚠ Missing file: ' + missing.join(', ') + '. Keep every file in the same folder with exactly these names.';
+      document.body.appendChild(b);
+    }, 2500);
+  </script>
+</body>
+</html>

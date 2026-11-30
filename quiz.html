@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real or Phishing? – LureLock</title>
+  <meta name="description" content="Swipe or tap: is this message real or a phishing attempt? Get instant feedback and a safety score." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <link href="lurelock.css" rel="stylesheet" />
+
+  <style>
+    /* ===== Real or Phishing? – page-only styles (shared game styles live in lurelock.css) ===== */
+
+    /* the message card you swipe */
+    .qcard {
+      position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+      cursor: grab; will-change: transform;
+      transition: transform .38s cubic-bezier(.2,.9,.3,1.25), box-shadow .3s;
+    }
+    .qcard.dragging { transition: none; cursor: grabbing; }
+    .qcard.locked { cursor: default; }
+
+    /* "REAL" / "PHISHING" stamps that fade in while dragging */
+    .drag-stamp {
+      position: absolute; top: 1rem; z-index: 3; opacity: 0; pointer-events: none;
+      font: 800 1.25rem Syne, system-ui, sans-serif; letter-spacing: .08em;
+      padding: .25rem .8rem; border-radius: .6rem; border: 3px solid currentColor;
+    }
+    .drag-stamp.real  { left: 1rem;  color: #4de1ff; transform: rotate(-10deg); }
+    .drag-stamp.phish { right: 1rem; color: #ff5a5f; transform: rotate(10deg); }
+
+    /* verdict stamp that slams onto the card after you answer */
+    .verdict {
+      position: absolute; right: 1rem; bottom: 1rem; z-index: 3; pointer-events: none;
+      font: 800 1.6rem Syne, system-ui, sans-serif; letter-spacing: .1em;
+      padding: .3rem 1rem; border-radius: .7rem; border: 4px solid currentColor;
+      background: rgba(5,11,24,.7); transform: rotate(-8deg);
+      animation: slam .45s cubic-bezier(.2,1.6,.4,1);
+    }
+    .verdict.real  { color: #4de1ff; }
+    .verdict.phish { color: #ff5a5f; }
+    @keyframes slam { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } }
+
+    .qbody { white-space: pre-line; line-height: 1.75; overflow-wrap: anywhere; }
+    .bubble-in { background: rgba(15,35,71,.9); border: 1px solid rgba(77,225,255,.15); border-radius: 1.1rem; border-top-left-radius: .3rem; padding: .85rem 1rem; display: inline-block; max-width: 100%; }
+    .chip { display: inline-flex; align-items: center; gap: .4rem; font: 500 .8rem 'JetBrains Mono', monospace; color: #9fd8e8;
+            background: rgba(77,225,255,.08); border: 1px solid rgba(77,225,255,.25); border-radius: .6rem; padding: .35rem .65rem; margin-top: .75rem; overflow-wrap: anywhere; }
+    .clue { display: inline-block; font-size: .78rem; padding: .25rem .65rem; border-radius: 9999px; margin: .2rem .25rem 0 0; }
+    .clue.red  { background: rgba(255,90,95,.14); color: #ffb3b6; border: 1px solid rgba(255,90,95,.35); }
+    .clue.green{ background: rgba(77,225,255,.12); color: #bdf3ff; border: 1px solid rgba(77,225,255,.35); }
+
+    .choice { font-weight: 700; border-radius: 1rem; padding: 1rem 1.25rem; transition: transform .2s, background .2s, box-shadow .2s, opacity .2s; }
+    .choice:hover:not(:disabled) { transform: translateY(-3px); }
+    .choice:disabled { opacity: .4; cursor: default; }
+    .choice.real  { border: 2px solid #4de1ff; color: #4de1ff; }
+    .choice.real:hover:not(:disabled)  { background: rgba(77,225,255,.12); box-shadow: 0 10px 30px rgba(77,225,255,.2); }
+    .choice.phish { border: 2px solid #ff5a5f; color: #ff7a7e; }
+    .choice.phish:hover:not(:disabled) { background: rgba(255,90,95,.12); box-shadow: 0 10px 30px rgba(255,90,95,.2); }
+
+    @media (prefers-reduced-motion: reduce) { .qcard { transition: none; } .verdict { animation: none; } }
+  </style>
+</head>
+
+<body class="font-sans antialiased" data-page="quiz">
+
+  <!-- ==================== DRAGGABLE MENU (same on every page) ==================== -->
+  <nav id="dock" class="dock" data-orient="h" aria-label="Main menu">
+    <button id="dockGrip" class="dock-grip" type="button"
+            aria-label="Move the menu. Drag it, or use the arrow keys. Press Home to reset."
+            title="Drag me anywhere">
+      <svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true">
+        <circle cx="3.5" cy="4" r="1.7"/><circle cx="10.5" cy="4" r="1.7"/>
+        <circle cx="3.5" cy="10" r="1.7"/><circle cx="10.5" cy="10" r="1.7"/>
+        <circle cx="3.5" cy="16" r="1.7"/><circle cx="10.5" cy="16" r="1.7"/>
+      </svg>
+    </button>
+    <span class="dock-tip" aria-hidden="true">⇠ drag me anywhere</span>
+    <ul class="dock-list">
+      <li><a class="dock-link" href="index.html" data-target="home"  title="Home"><span aria-hidden="true">🏠</span><span class="lbl">Home</span></a></li>
+      <li><a class="dock-link" href="spot.html"  data-target="spot"  title="Spot the Scam"><span aria-hidden="true">🚩</span><span class="lbl">Spot the Scam</span></a></li>
+      <li><a class="dock-link" href="quiz.html"  data-target="quiz"  title="Real or Phishing?"><span aria-hidden="true">🎣</span><span class="lbl">Real or Phishing?</span></a></li>
+      <li><a class="dock-link" href="about.html" data-target="about" title="About &amp; Contact"><span aria-hidden="true">✉️</span><span class="lbl">About &amp; Contact</span></a></li>
+    </ul>
+  </nav>
+  <div id="ripple" class="ripple" aria-hidden="true"></div>
+
+  <div class="waves waves-fixed" aria-hidden="true">
+    <div class="wave-track wave-b" style="opacity:.6">
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 70 C 240 20 480 120 720 70 L720 120 L0 120 Z" fill="rgba(77,225,255,.10)"/></svg>
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 70 C 240 20 480 120 720 70 L720 120 L0 120 Z" fill="rgba(77,225,255,.10)"/></svg>
+    </div>
+    <div class="wave-track wave-a">
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 80 C 240 30 480 130 720 80 L720 120 L0 120 Z" fill="rgba(10,22,48,.9)"/></svg>
+      <svg viewBox="0 0 720 120" preserveAspectRatio="none"><path d="M0 80 C 240 30 480 130 720 80 L720 120 L0 120 Z" fill="rgba(10,22,48,.9)"/></svg>
+    </div>
+  </div>
+
+  <main class="max-w-2xl mx-auto px-5 pt-28 pb-36">
+
+    <!-- ==================== SCREEN 1 · INTRO ==================== -->
+    <section id="screenIntro" class="text-center">
+      <a href="index.html" class="inline-block text-sm text-aqua/80 hover:text-aqua font-mono mb-8">← back to home</a>
+
+      <div class="relative mx-auto w-28 h-28 grid place-items-center">
+        <div class="absolute inset-0 rounded-full border-2 border-dashed border-aqua/40 ring-spin"></div>
+        <div class="absolute inset-3 rounded-full bg-aqua/10 blur-xl"></div>
+        <span class="relative text-5xl" aria-hidden="true">🎣</span>
+      </div>
+
+      <p class="font-mono text-aqua text-sm mt-6">// game 02</p>
+      <h1 class="font-display font-extrabold text-4xl sm:text-6xl mt-2 leading-tight">Real or <span class="text-coral">Phishing?</span></h1>
+      <p class="mt-4 text-slate-300 max-w-xl mx-auto text-lg leading-relaxed">
+        Ten messages, some genuine and some scams. Decide fast, get instant feedback, and finish with your safety score.
+      </p>
+
+      <div class="mt-10 grid grid-cols-2 gap-4 text-left">
+        <div class="glass-static p-5 border-aqua/30"><p class="text-2xl" aria-hidden="true">👉</p><p class="font-display font-bold text-lg mt-1 text-aqua">Swipe right = Real</p><p class="text-slate-300 text-sm mt-1">Or press the Real button, or the → key.</p></div>
+        <div class="glass-static p-5"><p class="text-2xl" aria-hidden="true">👈</p><p class="font-display font-bold text-lg mt-1 text-coral">Swipe left = Phishing</p><p class="text-slate-300 text-sm mt-1">Or press the Phishing button, or the ← key.</p></div>
+      </div>
+      <p class="mt-6 text-sm text-slate-400">Tip: not every message is a scam. Doubting a real one counts as a miss too.</p>
+
+      <button id="playBtn" type="button" class="btn-main mt-10 px-12 py-4 text-lg">Play ▶</button>
+      <p id="bestLine" hidden class="mt-4 text-sm text-gold font-mono"></p>
+    </section>
+
+    <!-- ==================== SCREEN 2 · GAME ==================== -->
+    <section id="screenPlay" hidden>
+      <div class="glass-static p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="font-mono text-[11px] text-slate-400">MESSAGE</p>
+          <p class="font-display font-bold text-xl"><span id="hudNum">1</span><span class="text-slate-500">/</span><span id="hudTotal">10</span></p>
+        </div>
+        <div class="text-center">
+          <p class="font-mono text-[11px] text-slate-400">CORRECT</p>
+          <p class="font-display font-bold text-xl text-aqua"><span id="hudCorrect">0</span></p>
+          <span id="hudStreak" class="combo" hidden>3 in a row</span>
+        </div>
+        <button id="soundBtn" type="button" class="btn-ghost w-10 h-10 grid place-items-center shrink-0" aria-pressed="true" aria-label="Sound on" title="Sound on/off">🔊</button>
+      </div>
+      <div class="h-1.5 rounded-full bg-tide/60 mt-3 overflow-hidden"><div id="hudBar" class="h-full bg-aqua transition-all duration-500" style="width:0%"></div></div>
+
+      <!-- the swipeable card -->
+      <div class="mt-6 relative">
+        <article id="card" class="qcard glass-static overflow-hidden" aria-live="polite">
+          <span id="stampReal" class="drag-stamp real" aria-hidden="true">REAL</span>
+          <span id="stampPhish" class="drag-stamp phish" aria-hidden="true">PHISHING</span>
+          <header id="cardHead" class="px-5 py-3 text-sm font-mono text-foam bg-tide/60 border-b border-aqua/10"></header>
+          <div id="cardBody" class="p-5 sm:p-7 text-base sm:text-lg min-h-[190px]"></div>
+          <div id="verdict" hidden class="verdict"></div>
+        </article>
+      </div>
+
+      <div id="choices" class="mt-5 grid grid-cols-2 gap-3">
+        <button id="btnPhish" type="button" class="choice phish">🎣 Phishing</button>
+        <button id="btnReal" type="button" class="choice real">✅ Real</button>
+      </div>
+      <p class="mt-2 text-center text-xs text-slate-500 font-mono hidden sm:block">← Phishing · Real → · Enter = next</p>
+
+      <div id="explain" hidden class="explain mt-5 p-5 rounded-2xl border" aria-live="polite">
+        <p id="exHead" class="font-display font-bold text-lg"></p>
+        <p id="exWhy" class="mt-2 text-sm text-slate-300 leading-relaxed"></p>
+        <div id="exClues" class="mt-3"></div>
+        <button id="nextBtn" type="button" class="btn-main mt-5 px-8 py-3">Next message →</button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3 · RESULTS ==================== -->
+    <section id="screenResults" hidden class="text-center">
+      <p class="font-mono text-aqua text-sm">// your safety score</p>
+      <p id="resEmoji" class="text-7xl mt-4" aria-hidden="true"></p>
+      <p class="font-display font-extrabold text-7xl sm:text-8xl text-aqua mt-2"><span id="resPct">0</span><span class="text-4xl">%</span></p>
+      <h2 id="resRank" class="font-display font-extrabold text-3xl sm:text-4xl mt-2"></h2>
+      <p id="resMsg" class="mt-3 text-slate-300 max-w-lg mx-auto"></p>
+
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass-static p-4"><p class="font-mono text-[11px] text-slate-400">CORRECT</p><p id="resCorrect" class="font-display font-bold text-2xl mt-1">0/10</p></div>
+        <div class="glass-static p-4"><p class="font-mono text-[11px] text-slate-400">SCAMS CAUGHT</p><p id="resCaught" class="font-display font-bold text-2xl text-aqua mt-1">0/0</p></div>
+        <div class="glass-static p-4"><p class="font-mono text-[11px] text-slate-400">REAL TRUSTED</p><p id="resTrusted" class="font-display font-bold text-2xl text-aqua mt-1">0/0</p></div>
+        <div class="glass-static p-4"><p class="font-mono text-[11px] text-slate-400">BEST STREAK</p><p id="resStreak" class="font-display font-bold text-2xl text-gold mt-1">0</p></div>
+      </div>
+      <p id="resBest" class="mt-4 text-sm text-gold font-mono"></p>
+      <p id="resInsight" class="mt-4 text-sm text-slate-300 max-w-lg mx-auto"></p>
+
+      <div id="resReviewWrap" hidden class="mt-8 glass-static p-5 text-left">
+        <h3 class="font-display font-bold text-lg">🔎 Review your misses</h3>
+        <ul id="resReview" class="mt-3 space-y-4 text-sm"></ul>
+      </div>
+
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        <button id="playAgain" type="button" class="btn-main px-8 py-3">Play again ↻</button>
+        <a href="index.html" class="btn-ghost px-8 py-3">Back to Home</a>
+      </div>
+      <p class="mt-6 text-sm text-slate-400">Want to learn the clues? <a href="spot.html" class="text-aqua hover:underline">Try “Spot the Scam” →</a></p>
+    </section>
+  </main>
+
+  <div id="fx" class="fx-layer" aria-hidden="true"></div>
+
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="lurelock.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="quiz.js"></script>
+
+  <script>
+    setTimeout(function () {
+      var missing = [];
+      if (!window.__theme) missing.push('theme.js');
+      if (!window.__lurelock) missing.push('lurelock.js');
+      if (!window.__quiz) missing.push('quiz.js');
+      if (!missing.length) return;
+      document.documentElement.classList.add('no-js');
+      var b = document.createElement('div');
+      b.className = 'js-warning';
+      b.textContent = '⚠ Missing file: ' + missing.join(', ') + '. Keep every file in the same folder with exactly these names.';
+      document.body.appendChild(b);
+    }, 2500);
+  </script>
+</body>
+</html>
